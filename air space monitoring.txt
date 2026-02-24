@@ -1,0 +1,236 @@
+Build a functional, single-page Streamlit-in-Snowflake application that tracks aircraft over New Zealand in real-time using the OpenSky Network API.
+
+1. Backend & Infrastructure (Snowflake SQL)
+Generate the SQL commands to set up the environment. This must include:
+
+External Access Integration: Create a network rule and integration for opensky-network.org.
+
+Staging: A Secret (if required for auth, though we will use the public API for now) and a Function/Procedure to fetch the data.
+
+2. Data Logic
+The application should:
+
+Fetch: Use the provided URL: https://opensky-network.org/api/states/all?lamin=-48&lomin=165&lamax=-34&lomax=179.
+
+Process: Parse the JSON response. Key fields to extract: icao24, callsign, origin_country, longitude, latitude, baro_altitude, and velocity.
+
+3. Frontend UI (Streamlit)
+Map Display: Use st.map or st.pydeck_chart. Color-code aircraft based on their altitude (e.g., Green for low, Yellow for mid, Red for high).
+
+Legend: Display a clear legend explaining the color markers.
+
+Refresh Button: A prominent 'Refresh Data' button that triggers a new API call and updates the table and map.
+
+Data Summary: A small metric dashboard showing the total count of aircraft currently in NZ airspace.
+
+Keep the code clean, modular, and use standard Snowflake Python connectors. Ensure the map is centered on New Zealand (Lat: -41, Lon: 174)."
+
+Here is the definition of the result from Api:
+
+Index
+
+Property
+
+Type
+
+Description
+
+0
+
+icao24
+
+string
+
+Unique ICAO 24-bit address of the transponder in hex string representation.
+
+1
+
+callsign
+
+string
+
+Callsign of the vehicle (8 chars). Can be null if no callsign has been received.
+
+2
+
+origin_country
+
+string
+
+Country name inferred from the ICAO 24-bit address.
+
+3
+
+time_position
+
+int
+
+Unix timestamp (seconds) for the last position update. Can be null if no position report was received by OpenSky within the past 15s.
+
+4
+
+last_contact
+
+int
+
+Unix timestamp (seconds) for the last update in general. This field is updated for any new, valid message received from the transponder.
+
+5
+
+longitude
+
+float
+
+WGS-84 longitude in decimal degrees. Can be null.
+
+6
+
+latitude
+
+float
+
+WGS-84 latitude in decimal degrees. Can be null.
+
+7
+
+baro_altitude
+
+float
+
+Barometric altitude in meters. Can be null.
+
+8
+
+on_ground
+
+boolean
+
+Boolean value which indicates if the position was retrieved from a surface position report.
+
+9
+
+velocity
+
+float
+
+Velocity over ground in m/s. Can be null.
+
+10
+
+true_track
+
+float
+
+True track in decimal degrees clockwise from north (north=0°). Can be null.
+
+11
+
+vertical_rate
+
+float
+
+Vertical rate in m/s. A positive value indicates that the airplane is climbing, a negative value indicates that it descends. Can be null.
+
+12
+
+sensors
+
+int[]
+
+IDs of the receivers which contributed to this state vector. Is null if no filtering for sensor was used in the request.
+
+13
+
+geo_altitude
+
+float
+
+Geometric altitude in meters. Can be null.
+
+14
+
+squawk
+
+string
+
+The transponder code aka Squawk. Can be null.
+
+15
+
+spi
+
+boolean
+
+Whether flight status indicates special purpose indicator.
+
+16
+
+position_source
+
+int
+
+Origin of this state’s position.
+
+0 = ADS-B
+
+1 = ASTERIX
+
+2 = MLAT
+
+3 = FLARM
+
+here is an exmaple of the result from the api : 
+
+
+
+
+
+{
+    "time": 1771547845,
+    "states": [
+        [
+            "c81d8e",
+            "ANZ616  ",
+            "New Zealand",
+            1771547845,
+            1771547845,
+            174.5535,
+            -39.2174,
+            10675.62,
+            false,
+            227.36,
+            8.59,
+            0,
+            null,
+            11010.9,
+            null,
+            false,
+            0
+        ],
+        [
+            "c82089",
+            "ANZ424  ",
+            "New Zealand",
+            1771547696,
+            1771547696,
+            174.8119,
+            -37.005,
+            68.58,
+            false,
+            63.29,
+            250.53,
+            -2.93,
+            null,
+            106.68,
+            null,
+            false,
+            0
+        ]
+    ]
+}
+
+When Copy Streamlit app from workspace  rather use "COPY FILES INTO FROM" than "put"
+
+Use a clean map_df with each refresh ,  with only the needed columns and fillna() to replace nulls.
+
+When amending streamlit py file - remove and Copy updated Streamlit app to stage.
