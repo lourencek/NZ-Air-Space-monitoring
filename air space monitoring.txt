@@ -229,8 +229,7 @@ here is an exmaple of the result from the api :
     ]
 }
 
-When Copy Streamlit app from workspace  rather use "COPY FILES INTO FROM" than "put"
-
+When Copy Streamlit app from workspace  rather use "COPY FILES INTO FROM" than "put".
 Use a clean map_df with each refresh ,  with only the needed columns and fillna() to replace nulls.
 
 When amending streamlit py file - remove and Copy updated Streamlit app to stage.
